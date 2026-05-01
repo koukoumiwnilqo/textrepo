@@ -11,46 +11,50 @@
 
 // ==================== 游戏配置参数 ====================
 const CONFIG = {
-    canvasWidth: 400,      // 画布宽度
-    canvasHeight: 400,     // 画布高度
-    gridSize: 20,           // 网格大小（每个方块的大小）
-    gameSpeed: 150          // 游戏速度（毫秒/帧），越小越快
+    canvasWidth: 400,
+    canvasHeight: 400,
+    gridSize: 20,
+    gameSpeed: 150
 };
 
-// 计算网格行列数
 const GRID_COLS = CONFIG.canvasWidth / CONFIG.gridSize;
 const GRID_ROWS = CONFIG.canvasHeight / CONFIG.gridSize;
 
 // ==================== 游戏状态变量 ====================
-let canvas;         // 画布元素
-let ctx;            // 画布上下文
-let scoreElement;   // 分数显示元素
-let gameOverElement; // 游戏结束遮罩层
-let finalScoreElement; // 最终分数显示元素
-let restartButton;  // 重新开始按钮
+let canvas;
+let ctx;
+let scoreElement;
+let gameOverElement;
+let finalScoreElement;
+let restartButton;
 
-let snake;          // 蛇的身体数组
-let direction;      // 当前移动方向
-let nextDirection;  // 下一个移动方向（用于防止180度转向）
-let food;           // 食物位置
-let score;          // 当前分数
-let gameLoop;       // 游戏循环定时器
-let isGameRunning;  // 游戏是否正在运行
-let isPaused;       // 游戏是否暂停
+let snake = [];
+let direction = 'RIGHT';
+let nextDirection = 'RIGHT';
+let food = { x: 0, y: 0 };
+let score = 0;
+let gameLoop = null;
+let isGameRunning = false;
+let isPaused = false;
 
-// 方向常量
-const DIRECTIONS = {
-    UP: { x: 0, y: -1 },
-    DOWN: { x: 0, y: 1 },
-    LEFT: { x: -1, y: 0 },
-    RIGHT: { x: 1, y: 0 }
+// 方向映射表
+const DIRECTION_MAP = {
+    'UP': { x: 0, y: -1 },
+    'DOWN': { x: 0, y: 1 },
+    'LEFT': { x: -1, y: 0 },
+    'RIGHT': { x: 1, y: 0 }
+};
+
+// 相反方向映射
+const OPPOSITE_DIRECTION = {
+    'UP': 'DOWN',
+    'DOWN': 'UP',
+    'LEFT': 'RIGHT',
+    'RIGHT': 'LEFT'
 };
 
 // ==================== 初始化函数 ====================
 
-/**
- * 页面加载完成后初始化游戏
- */
 window.onload = function() {
     initGameElements();
     initGameState();
@@ -58,106 +62,78 @@ window.onload = function() {
     drawGame();
 };
 
-/**
- * 初始化游戏元素（DOM元素和画布）
- */
 function initGameElements() {
-    // 获取DOM元素
     canvas = document.getElementById('gameCanvas');
     scoreElement = document.getElementById('score');
     gameOverElement = document.getElementById('gameOver');
     finalScoreElement = document.getElementById('finalScore');
     restartButton = document.getElementById('restartBtn');
 
-    // 设置画布尺寸
     canvas.width = CONFIG.canvasWidth;
     canvas.height = CONFIG.canvasHeight;
-
-    // 获取2D绘图上下文
     ctx = canvas.getContext('2d');
 }
 
-/**
- * 初始化游戏状态
- */
 function initGameState() {
-    // 初始化蛇：从中间开始，向右移动，初始长度3
     const startX = Math.floor(GRID_COLS / 2);
     const startY = Math.floor(GRID_ROWS / 2);
     
     snake = [
-        { x: startX, y: startY },       // 蛇头
-        { x: startX - 1, y: startY },   // 身体1
-        { x: startX - 2, y: startY }    // 身体2
+        { x: startX, y: startY },
+        { x: startX - 1, y: startY },
+        { x: startX - 2, y: startY }
     ];
 
-    // 初始方向向右
-    direction = DIRECTIONS.RIGHT;
-    nextDirection = DIRECTIONS.RIGHT;
-
-    // 初始化分数
+    direction = 'RIGHT';
+    nextDirection = 'RIGHT';
     score = 0;
-    updateScoreDisplay();
-
-    // 生成初始食物
-    generateFood();
-
-    // 游戏状态
     isGameRunning = false;
     isPaused = false;
 
-    // 隐藏游戏结束遮罩
+    updateScoreDisplay();
+    generateFood();
     hideGameOver();
 }
 
 // ==================== 事件监听函数 ====================
 
-/**
- * 绑定事件监听器
- */
 function bindEventListeners() {
-    // 键盘事件监听
     document.addEventListener('keydown', handleKeyPress);
-
-    // 重新开始按钮点击事件
     restartButton.addEventListener('click', restartGame);
 }
 
-/**
- * 处理键盘按键事件
- * @param {KeyboardEvent} event - 键盘事件对象
- */
 function handleKeyPress(event) {
-    // 方向键控制
-    switch(event.key) {
+    const key = event.key;
+    
+    switch(key) {
         case 'ArrowUp':
             event.preventDefault();
-            if (direction !== DIRECTIONS.DOWN) {
-                nextDirection = DIRECTIONS.UP;
+            if (OPPOSITE_DIRECTION[direction] !== 'UP') {
+                nextDirection = 'UP';
             }
             if (!isGameRunning) startGame();
             break;
             
         case 'ArrowDown':
             event.preventDefault();
-            if (direction !== DIRECTIONS.UP) {
-                nextDirection = DIRECTIONS.DOWN;
+            if (OPPOSITE_DIRECTION[direction] !== 'DOWN') {
+                nextDirection = 'DOWN';
             }
             if (!isGameRunning) startGame();
             break;
             
         case 'ArrowLeft':
             event.preventDefault();
-            if (direction !== DIRECTIONS.RIGHT) {
-                nextDirection = DIRECTIONS.LEFT;
+            if (OPPOSITE_DIRECTION[direction] !== 'LEFT') {
+                nextDirection = 'LEFT';
             }
             if (!isGameRunning) startGame();
             break;
             
         case 'ArrowRight':
             event.preventDefault();
-            if (direction !== DIRECTIONS.LEFT) {
-                nextDirection = DIRECTIONS.RIGHT;
+            if (OPPOSITE_DIRECTION[direction] !== 'RIGHT') {
+                nextDirection = 'RIGHT';
             }
             if (!isGameRunning) startGame();
             break;
@@ -175,9 +151,6 @@ function handleKeyPress(event) {
 
 // ==================== 游戏控制函数 ====================
 
-/**
- * 开始游戏
- */
 function startGame() {
     if (isGameRunning) return;
     
@@ -186,92 +159,76 @@ function startGame() {
     gameLoop = setInterval(updateGame, CONFIG.gameSpeed);
 }
 
-/**
- * 暂停/继续游戏
- */
 function togglePause() {
     isPaused = !isPaused;
+    drawGame();
 }
 
-/**
- * 结束游戏
- */
 function endGame() {
     isGameRunning = false;
-    clearInterval(gameLoop);
+    if (gameLoop) {
+        clearInterval(gameLoop);
+        gameLoop = null;
+    }
     showGameOver();
 }
 
-/**
- * 重新开始游戏
- */
 function restartGame() {
-    clearInterval(gameLoop);
+    if (gameLoop) {
+        clearInterval(gameLoop);
+        gameLoop = null;
+    }
     initGameState();
     drawGame();
 }
 
 // ==================== 游戏逻辑更新函数 ====================
 
-/**
- * 更新游戏状态（每帧调用）
- */
 function updateGame() {
     if (isPaused) return;
 
-    // 更新方向（防止180度转向）
+    // 更新方向
     direction = nextDirection;
+    
+    // 计算新蛇头
+    const dir = DIRECTION_MAP[direction];
+    const newHead = {
+        x: snake[0].x + dir.x,
+        y: snake[0].y + dir.y
+    };
 
-    // 移动蛇
-    moveSnake();
-
-    // 检查碰撞
-    if (checkCollision()) {
+    // 检测碰撞（撞墙或撞自己）
+    if (checkCollision(newHead)) {
         endGame();
         return;
     }
 
-    // 检查是否吃到食物
-    if (checkFoodCollision()) {
-        eatFood();
+    // 添加新蛇头
+    snake.unshift(newHead);
+
+    // 检测是否吃到食物
+    if (checkFoodCollision(newHead)) {
+        // 吃到食物：加分，生成新食物，不移除蛇尾（蛇变长）
+        score += 10;
+        updateScoreDisplay();
+        generateFood();
+    } else {
+        // 没吃到食物：移除蛇尾（保持长度不变）
+        snake.pop();
     }
 
-    // 重绘游戏
+    // 重绘
     drawGame();
 }
 
-/**
- * 移动蛇
- */
-function moveSnake() {
-    // 计算新的蛇头位置
-    const newHead = {
-        x: snake[0].x + direction.x,
-        y: snake[0].y + direction.y
-    };
-
-    // 将新头添加到蛇的前面
-    snake.unshift(newHead);
-
-    // 如果没有吃到食物，移除蛇尾（保持长度不变）
-    // 如果吃到食物，不移除蛇尾（蛇变长）
-    // 吃食物的逻辑在 eatFood() 中处理，这里先不移除
-}
-
-/**
- * 检查碰撞（撞墙或撞自己）
- * @returns {boolean} 是否发生碰撞
- */
-function checkCollision() {
-    const head = snake[0];
-
-    // 检查撞墙
+function checkCollision(head) {
+    // 撞墙检测
     if (head.x < 0 || head.x >= GRID_COLS || head.y < 0 || head.y >= GRID_ROWS) {
         return true;
     }
 
-    // 检查撞自己（蛇头撞到身体）
-    for (let i = 1; i < snake.length; i++) {
+    // 撞自己检测（不检查刚添加的头，因为还没画出来）
+    for (let i = 0; i < snake.length; i++) {
         if (head.x === snake[i].x && head.y === snake[i].y) {
             return true;
         }
@@ -280,49 +237,22 @@ function checkCollision() {
     return false;
 }
 
-/**
- * 检查是否吃到食物
- * @returns {boolean} 是否吃到食物
- */
-function checkFoodCollision() {
-    const head = snake[0];
+function checkFoodCollision(head) {
     return head.x === food.x && head.y === food.y;
-}
-
-/**
- * 吃食物处理
- */
-function eatFood() {
-    // 增加分数
-    score += 10;
-    updateScoreDisplay();
-
-    // 生成新的食物
-    generateFood();
-
-    // 注意：蛇已经在 moveSnake() 中添加了新头，
-    // 这里不需要做任何额外操作来让蛇变长，
-    // 因为我们不移除蛇尾即可
 }
 
 // ==================== 食物生成函数 ====================
 
-/**
- * 生成随机食物位置
- * 确保食物不会出现在蛇身上
- */
 function generateFood() {
     let newFood;
     let isOnSnake;
 
     do {
-        // 随机生成位置
         newFood = {
             x: Math.floor(Math.random() * GRID_COLS),
             y: Math.floor(Math.random() * GRID_ROWS)
         };
 
-        // 检查是否在蛇身上
         isOnSnake = false;
         for (let i = 0; i < snake.length; i++) {
             if (newFood.x === snake[i].x && newFood.y === snake[i].y) {
@@ -337,14 +267,12 @@ function generateFood() {
 
 // ==================== 绘图函数 ====================
 
-/**
- * 绘制整个游戏场景
- */
 function drawGame() {
     // 清空画布
-    clearCanvas();
+    ctx.fillStyle = '#16213e';
+    ctx.fillRect(0, 0, CONFIG.canvasWidth, CONFIG.canvasHeight);
 
-    // 绘制背景网格
+    // 绘制网格
     drawGrid();
 
     // 绘制食物
@@ -353,28 +281,16 @@ function drawGame() {
     // 绘制蛇
     drawSnake();
 
-    // 如果暂停，显示暂停提示
+    // 暂停提示
     if (isPaused) {
         drawPauseMessage();
     }
 }
 
-/**
- * 清空画布
- */
-function clearCanvas() {
-    ctx.fillStyle = '#16213e';
-    ctx.fillRect(0, 0, CONFIG.canvasWidth, CONFIG.canvasHeight);
-}
-
-/**
- * 绘制背景网格
- */
 function drawGrid() {
     ctx.strokeStyle = 'rgba(78, 204, 163, 0.1)';
     ctx.lineWidth = 1;
 
-    // 绘制垂直线
     for (let x = 0; x <= CONFIG.canvasWidth; x += CONFIG.gridSize) {
         ctx.beginPath();
         ctx.moveTo(x, 0);
@@ -382,7 +298,6 @@ function drawGrid() {
         ctx.stroke();
     }
 
-    // 绘制水平线
     for (let y = 0; y <= CONFIG.canvasHeight; y += CONFIG.gridSize) {
         ctx.beginPath();
         ctx.moveTo(0, y);
@@ -391,14 +306,11 @@ function drawGrid() {
     }
 }
 
-/**
- * 绘制蛇
- */
 function drawSnake() {
     const size = CONFIG.gridSize;
-    const padding = 1; // 方块之间的间距
+    const padding = 1;
 
-    // 绘制蛇头（不同颜色）
+    // 蛇头
     ctx.fillStyle = '#4ecca3';
     ctx.fillRect(
         snake[0].x * size + padding,
@@ -407,7 +319,7 @@ function drawSnake() {
         size - padding * 2
     );
 
-    // 绘制蛇身
+    // 蛇身
     ctx.fillStyle = '#45b393';
     for (let i = 1; i < snake.length; i++) {
         ctx.fillRect(
@@ -419,9 +331,6 @@ function drawSnake() {
     }
 }
 
-/**
- * 绘制食物
- */
 function drawFood() {
     const size = CONFIG.gridSize;
     const padding = 1;
@@ -435,9 +344,6 @@ function drawFood() {
     );
 }
 
-/**
- * 绘制暂停提示
- */
 function drawPauseMessage() {
     ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
     ctx.fillRect(0, 0, CONFIG.canvasWidth, CONFIG.canvasHeight);
@@ -452,24 +358,15 @@ function drawPauseMessage() {
 
 // ==================== UI 更新函数 ====================
 
-/**
- * 更新分数显示
- */
 function updateScoreDisplay() {
     scoreElement.textContent = score;
 }
 
-/**
- * 显示游戏结束界面
- */
 function showGameOver() {
     finalScoreElement.textContent = score;
     gameOverElement.classList.remove('hidden');
 }
 
-/**
- * 隐藏游戏结束界面
- */
 function hideGameOver() {
     gameOverElement.classList.add('hidden');
 }
