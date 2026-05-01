@@ -1,0 +1,129 @@
+/* 全局样式重置 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* 页面背景样式 - 复古风格 */
+body {
+    background-color: #1a1a2e;
+    font-family: 'Courier New', Courier, monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: #eaeaea;
+}
+
+/* 主容器 - 居中布局 */
+.container {
+    text-align: center;
+    padding: 20px;
+}
+
+/* 游戏标题样式 */
+.game-title {
+    font-size: 3rem;
+    color: #4ecca3;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    letter-spacing: 5px;
+}
+
+/* 分数面板样式 */
+.score-board {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    color: #f8b500;
+    font-weight: bold;
+}
+
+/* 游戏画布容器 */
+.game-container {
+    position: relative;
+    display: inline-block;
+    border: 4px solid #4ecca3;
+    border-radius: 8px;
+    box-shadow: 0 0 20px rgba(78, 204, 163, 0.3);
+    background-color: #16213e;
+}
+
+/* 游戏画布 */
+#gameCanvas {
+    display: block;
+    background-color: #16213e;
+}
+
+/* 游戏结束遮罩层 */
+.game-over {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 4px;
+}
+
+/* 游戏结束内容 */
+.game-over-content {
+    text-align: center;
+    padding: 30px;
+}
+
+.game-over-content h2 {
+    font-size: 2.5rem;
+    color: #ff6b6b;
+    margin-bottom: 20px;
+}
+
+.game-over-content p {
+    font-size: 1.5rem;
+    color: #f8b500;
+    margin-bottom: 25px;
+}
+
+/* 重新开始按钮 */
+.restart-btn {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1.2rem;
+    padding: 12px 30px;
+    background-color: #4ecca3;
+    color: #1a1a2e;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.restart-btn:hover {
+    background-color: #45b393;
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(78, 204, 163, 0.5);
+}
+
+.restart-btn:active {
+    transform: scale(0.98);
+}
+
+/* 隐藏类 */
+.hidden {
+    display: none !important;
+}
+
+/* 操作说明样式 */
+.instructions {
+    margin-top: 20px;
+    font-size: 1rem;
+    color: #a0a0a0;
+    line-height: 1.8;
+}
+
+.instructions p {
+    margin: 5px 0;
+}
