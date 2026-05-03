@@ -230,10 +230,9 @@ function initGame() {
 
 // 生成新方块
 function spawnNewPiece() {
-    currentPiece = nextPiece;
+    currentPiece = new Piece(nextPiece.type);
     nextPiece = new Piece(Math.floor(Math.random() * SHAPES.length));
     
-    // 检查新生成的方块是否与已有方块碰撞（游戏结束条件）
     if (currentPiece.checkCollision()) {
         gameOver();
     }
@@ -338,7 +337,6 @@ function checkLines() {
             board.splice(y, 1);
             board.unshift(Array(COLS).fill(0));
             linesCleared++;
-            y++;
         }
     }
     
@@ -434,6 +432,11 @@ function togglePause() {
 
 // 键盘事件处理
 function handleKeydown(e) {
+    const gameKeys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '];
+    if (gameKeys.includes(e.key)) {
+        e.preventDefault();
+    }
+    
     if (isGameOver) {
         if (e.key === 'Enter' || e.key === ' ') {
             restartGame();
@@ -448,29 +451,34 @@ function handleKeydown(e) {
     
     if (isPaused) return;
     
+    let moved = false;
     switch (e.key) {
         case 'ArrowLeft':
-            currentPiece.move(-1, 0);
+            moved = currentPiece.move(-1, 0);
             break;
         case 'ArrowRight':
-            currentPiece.move(1, 0);
+            moved = currentPiece.move(1, 0);
             break;
         case 'ArrowUp':
             currentPiece.rotate();
+            moved = true;
             break;
         case 'ArrowDown':
             if (currentPiece.move(0, 1)) {
                 score += 1;
                 updateUI();
+                moved = true;
             }
             break;
         case ' ':
-            e.preventDefault();
             hardDrop();
+            moved = true;
             break;
     }
     
-    draw();
+    if (moved) {
+        draw();
+    }
 }
 
 // 事件监听
